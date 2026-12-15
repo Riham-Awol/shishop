@@ -33,7 +33,8 @@
   function toast(msg, isErr = false) {
     const el = document.createElement('div');
     el.className = 'toast' + (isErr ? ' err' : '');
-    el.textContent = msg;
+    el.innerHTML = `${icon(isErr ? 'alert' : 'check', 'sm')}<span></span>`;
+    el.querySelector('span').textContent = msg;
     $('#toast-root').appendChild(el);
     setTimeout(() => el.remove(), 3200);
   }
@@ -85,6 +86,55 @@
     });
   }
 
+  // ---------- icons (line icons, 24px grid) ----------
+  const ICONS = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+    cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.6l2.4 12.2a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21.5 8H6"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+    receipt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    truck: '<path d="M2 6h11v10H2zM13 10h4l4 4v2h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M3 7h16a2 2 0 0 1 2 2v3h-4a2 2 0 0 0 0 4h4"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M8 16v-5M13 16V8M18 16v-3"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/>',
+    history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    arrowUp: '<path d="M7 17 17 7M8 7h9v9"/>',
+    arrowDown: '<path d="M7 7l10 10M17 8v9H8"/>',
+    arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    store: '<path d="M3 9l1.5-5h15L21 9M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M5 12v8h14v-8"/>',
+    tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
+    alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    coins: '<circle cx="9" cy="9" r="6"/><path d="M15.5 9.3A6 6 0 1 1 9.3 15.5"/>',
+    trend: '<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+    swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+    sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/>',
+    bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  };
+  const icon = (name, size = '') => `<svg class="i ${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  const logo = () => `<span class="logo">${icon('bag')}</span>`;
+
+  // ---------- theme ----------
+  const theme = () => document.documentElement.dataset.theme || 'light';
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    localStorage.setItem('theme', t);
+  }
+  setTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
   // ---------- modal ----------
   function openModal({ title, body, foot = '', wide = false, onMount }) {
     const root = $('#modal-root');
@@ -92,7 +142,7 @@
       <div class="modal-bg">
         <div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">
           <div class="modal-head"><h2>${esc(title)}</h2><span class="spacer"></span>
-            <button class="ghost sm" data-close aria-label="Close">✕</button></div>
+            <button class="ghost icon sm" data-close aria-label="Close">${icon('x')}</button></div>
           <div class="modal-body">${body}</div>
           ${foot ? `<div class="modal-foot">${foot}</div>` : ''}
         </div>
@@ -211,14 +261,14 @@
   }
 
   const SHOP_PAGES = {
-    dashboard: ['📊', 'Dashboard', renderDashboard],
-    sell: ['🧾', 'New sale', renderSell],
-    inventory: ['📦', 'Inventory', renderInventory],
-    sales: ['💰', 'Sales', renderSales],
-    purchases: ['🚚', 'Purchases', renderPurchases],
-    expenses: ['💸', 'Expenses', renderExpenses],
-    reports: ['📈', 'Reports', renderReports],
-    settings: ['⚙️', 'Shop settings', renderSettings],
+    dashboard: ['grid', 'Overview', renderDashboard],
+    sell: ['cart', 'Sell', renderSell],
+    inventory: ['box', 'Inventory', renderInventory],
+    sales: ['receipt', 'Sales', renderSales],
+    purchases: ['truck', 'Purchases', renderPurchases],
+    expenses: ['wallet', 'Expenses', renderExpenses],
+    reports: ['chart', 'Reports', renderReports],
+    settings: ['settings', 'Settings', renderSettings],
   };
 
   async function route() {
@@ -252,22 +302,36 @@
     const signup = mode === 'signup';
     $('#app').innerHTML = `
       <div class="auth-wrap">
-        <div class="card auth-card">
-          <div class="brand"><div class="logo">🛍️</div> ShiShop</div>
-          <h1>${signup ? 'Create your account' : 'Welcome back'}</h1>
-          <p class="muted" style="margin:0">${signup ? 'Start managing your shop in minutes.' : 'Log in to manage your shop.'}</p>
-          <form id="auth-form">
-            <div class="error form-error hidden"></div>
-            ${signup ? `<div class="field"><label>Your name</label><input name="name" required autocomplete="name" /></div>` : ''}
-            <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" /></div>
-            <div class="field"><label>Password</label><input name="password" type="password" required minlength="${signup ? 8 : 1}"
-              autocomplete="${signup ? 'new-password' : 'current-password'}" />
-              ${signup ? '<div class="hint">At least 8 characters.</div>' : ''}</div>
-            <button class="primary" type="submit">${signup ? 'Sign up' : 'Log in'}</button>
-          </form>
-          <p class="small muted" style="text-align:center;margin:16px 0 0">
-            ${signup ? 'Already have an account? <a href="#/login">Log in</a>' : 'New here? <a href="#/signup">Create an account</a>'}
-          </p>
+        <div class="auth-side">
+          <div class="brand">${logo()} ShiShop</div>
+          <div>
+            <h2>Run your shop with clear numbers.</h2>
+            <p>Inventory, sales, purchases and expenses in one place, with your real profit worked out for you.</p>
+          </div>
+          <div class="stats">
+            <div class="stat">Products &amp; services<b>One catalog</b></div>
+            <div class="stat">Profit<b>Live, per sale</b></div>
+            <div class="stat">Reports<b>P&amp;L + CSV</b></div>
+          </div>
+        </div>
+        <div class="auth-main">
+          <div class="auth-card">
+            <div class="brand">${logo()} ShiShop</div>
+            <h1>${signup ? 'Create your account' : 'Welcome back'}</h1>
+            <p class="muted" style="margin:0">${signup ? 'Start managing your shop in minutes.' : 'Log in to manage your shop.'}</p>
+            <form id="auth-form">
+              <div class="error form-error hidden"></div>
+              ${signup ? `<div class="field"><label>Your name</label><input name="name" required autocomplete="name" placeholder="Sara Ahmed" /></div>` : ''}
+              <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email" placeholder="you@example.com" /></div>
+              <div class="field"><label>Password</label><input name="password" type="password" required minlength="${signup ? 8 : 1}"
+                autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="${signup ? 'At least 8 characters' : '••••••••'}" /></div>
+              <button class="primary" type="submit">${signup ? 'Create account' : 'Log in'}</button>
+            </form>
+            <p class="small muted" style="text-align:center;margin:20px 0 0">
+              ${signup ? 'Already have an account? <a href="#/login" style="color:var(--text);font-weight:600">Log in</a>'
+                : 'New here? <a href="#/signup" style="color:var(--text);font-weight:600">Create an account</a>'}
+            </p>
+          </div>
         </div>
       </div>`;
     onSubmit($('#auth-form'), async (d) => {
@@ -291,33 +355,69 @@
   const CURRENCIES = ['USD', 'EUR', 'GBP', 'ETB', 'KES', 'NGN', 'ZAR', 'EGP', 'AED', 'SAR', 'INR', 'PKR', 'TRY', 'CAD', 'AUD', 'JPY', 'CNY', 'BRL', 'MXN'];
   const currencyOptions = (sel) =>
     [...new Set([sel, ...CURRENCIES].filter(Boolean))].map((c) => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  const initials = (name) => esc(String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
+
+  function userChip() {
+    return `<button class="pill user-chip" id="user-chip" aria-haspopup="menu">
+      <span class="avatar">${initials(state.user.name)}</span>
+      <span class="who"><b>${esc(state.user.name)}</b><span>${esc(state.user.email)}</span></span>
+      ${icon('chevron', 'sm')}
+    </button>`;
+  }
+
+  function bindUserMenu() {
+    const chip = $('#user-chip');
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = $('.menu', chip.parentElement);
+      if (open) { open.remove(); return; }
+      const m = document.createElement('div');
+      m.className = 'menu';
+      m.innerHTML = `
+        ${state.shops.map((s) => `<a href="#/shop/${s.id}/dashboard">${icon('store', 'sm')} ${esc(s.name)}</a>`).join('')}
+        <a href="#/shops">${icon('grid', 'sm')} All shops</a>
+        <hr />
+        ${state.shop ? `<a href="#/shop/${state.shop.id}/settings">${icon('settings', 'sm')} Shop settings</a>` : ''}
+        <button data-theme-toggle>${icon(theme() === 'dark' ? 'sun' : 'moon', 'sm')} ${theme() === 'dark' ? 'Light' : 'Dark'} mode</button>
+        <button data-logout>${icon('logout', 'sm')} Log out</button>`;
+      chip.parentElement.appendChild(m);
+      $('[data-logout]', m).addEventListener('click', logout);
+      $('[data-theme-toggle]', m).addEventListener('click', () => { setTheme(theme() === 'dark' ? 'light' : 'dark'); m.remove(); });
+      $$('a', m).forEach((a) => a.addEventListener('click', () => m.remove()));
+      setTimeout(() => document.addEventListener('click', function off(ev) {
+        if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('click', off); }
+      }));
+    });
+  }
 
   function renderShops() {
     state.shop = null;
     const none = !state.shops.length;
     $('#app').innerHTML = `
-      <div class="page-narrow">
-        <div class="topline">
-          <div class="brand"><div class="logo">🛍️</div> ShiShop</div>
+      <div class="shell">
+        <div class="topbar">
+          <div class="pill logo-pill"><span class="brand">${logo()} ShiShop</span></div>
           <span class="spacer"></span>
-          <span class="muted small">${esc(state.user.name)}</span>
-          <button class="sm" id="logout">Log out</button>
+          <div style="position:relative">${userChip()}</div>
         </div>
-        <div class="page-head"><h1>${none ? 'Create your first shop' : 'Your shops'}</h1><span class="spacer"></span>
-          ${none ? '' : '<button class="primary" id="new-shop">+ New shop</button>'}</div>
-        ${none ? `<div class="card" style="max-width:520px">${shopForm()}</div>` : `
-        <div class="shop-grid">
-          ${state.shops.map((s) => `
-            <div class="card shop-card" data-id="${s.id}">
-              <div class="avatar">${esc(s.name.slice(0, 1).toUpperCase())}</div>
-              <h2>${esc(s.name)}</h2>
-              <div class="muted small">${esc(s.description || 'No description')}</div>
-              <div class="small muted" style="margin-top:8px">Currency: ${esc(s.currency)}</div>
-            </div>`).join('')}
-        </div>`}
+        <div style="max-width:1080px;margin:0 auto">
+          <div class="page-head"><div><h1>${none ? `Welcome, ${esc(state.user.name.split(' ')[0])}` : 'Your shops'}</h1>
+            <p>${none ? 'Create your first shop to start tracking stock, sales and profit.' : 'Pick a shop to manage, or start a new one.'}</p></div></div>
+          ${none ? `<div class="card" style="max-width:520px">${shopForm()}</div>` : `
+          <div class="shop-grid">
+            ${state.shops.map((s) => `
+              <div class="card shop-card" data-id="${s.id}">
+                <div class="avatar">${initials(s.name)}</div>
+                <h2>${esc(s.name)}</h2>
+                <div class="muted small" style="margin-top:6px">${esc(s.description || 'No description')}</div>
+                <div class="row" style="margin-top:16px"><span class="badge">${esc(s.currency)}</span><span class="spacer"></span>${icon('arrowRight', 'sm')}</div>
+              </div>`).join('')}
+            <button class="card shop-card new" id="new-shop">${icon('plus', 'lg')}<span>New shop</span></button>
+          </div>`}
+        </div>
       </div>`;
-    $('#logout').addEventListener('click', logout);
-    $$('.shop-card').forEach((c) => c.addEventListener('click', () => go(`/shop/${c.dataset.id}/dashboard`)));
+    bindUserMenu();
+    $$('.shop-card[data-id]').forEach((c) => c.addEventListener('click', () => go(`/shop/${c.dataset.id}/dashboard`)));
     if (none) bindShopForm($('#shop-form'));
     else $('#new-shop').addEventListener('click', () =>
       openModal({ title: 'New shop', body: shopForm(), onMount: (m) => bindShopForm($('#shop-form', m)) }));
@@ -339,7 +439,7 @@
     onSubmit(form, async (d) => {
       const s = await api('POST', '/api/shops', d);
       state.shops.push(s);
-      toast('Shop created 🎉');
+      toast('Shop created');
       go(`/shop/${s.id}/dashboard`);
     });
   }
@@ -348,144 +448,306 @@
   const base = () => `/api/shops/${state.shop.id}`;
 
   function renderShopLayout(page) {
+    const id = state.shop.id;
+    const dark = theme() === 'dark';
     $('#app').innerHTML = `
-      <div class="layout">
-        <aside class="sidebar">
-          <div class="brand"><div class="logo">🛍️</div> ShiShop</div>
-          <button class="shop-switch" id="switch">${esc(state.shop.name)} <span>⇅</span></button>
-          <nav>
-            ${Object.entries(SHOP_PAGES).map(([k, [ico, label]]) =>
-              `<a href="#/shop/${state.shop.id}/${k}" class="${k === page ? 'active' : ''}"><span class="ico">${ico}</span>${label}</a>`).join('')}
+      <div class="shell">
+        <header class="topbar">
+          <a class="pill logo-pill" href="#/shop/${id}/dashboard">
+            <span class="brand">${logo()}</span>
+            <span class="shop-name"><b>${esc(state.shop.name)}</b><small>ShiShop</small></span>
+          </a>
+          <nav class="pill nav-pill">
+            ${Object.entries(SHOP_PAGES).filter(([k]) => k !== 'settings').map(([k, [ico, label]]) =>
+              `<a href="#/shop/${id}/${k}" class="${k === page ? 'active' : ''}">${icon(ico, 'sm')}${label}</a>`).join('')}
           </nav>
-          <div class="user">
-            <div style="color:#fff;font-weight:600">${esc(state.user.name)}</div>
-            <div>${esc(state.user.email)}</div>
-            <button class="sm" id="logout">Log out</button>
+          <div class="pill icon-pill">
+            <button title="Search inventory" id="tb-search">${icon('search')}</button>
+            <button title="Low stock alerts" id="tb-bell">${icon('bell')}<span class="dot hidden"></span></button>
+            <button title="How profit is calculated" id="tb-help">${icon('info')}</button>
           </div>
-        </aside>
-        <div>
-          <div class="mobile-bar"><button class="sm" id="menu">☰</button><strong>${esc(state.shop.name)}</strong></div>
-          <main class="main" id="main"></main>
+          <div style="position:relative">${userChip()}</div>
+        </header>
+        <div class="body">
+          <aside class="rail">
+            <div class="pill">
+              <button title="Light mode" data-set-theme="light" class="${dark ? '' : 'active'}">${icon('sun')}</button>
+              <button title="Dark mode" data-set-theme="dark" class="${dark ? 'active' : ''}">${icon('moon')}</button>
+            </div>
+            <div class="pill">
+              <a href="#/shop/${id}/dashboard" title="Overview" class="${page === 'dashboard' ? 'active' : ''}">${icon('grid')}</a>
+              <button title="New sale" data-q="sale">${icon('cart')}</button>
+              <button title="Add item" data-q="item">${icon('tag')}</button>
+              <button title="Record purchase" data-q="purchase">${icon('truck')}</button>
+              <button title="Add expense" data-q="expense">${icon('wallet')}</button>
+              <a href="#/shop/${id}/settings" title="Shop settings" class="${page === 'settings' ? 'active' : ''}">${icon('settings')}</a>
+            </div>
+            <div class="pill">
+              <a href="#/shops" title="Switch shop">${icon('swap')}</a>
+              <button title="Log out" data-logout>${icon('logout')}</button>
+            </div>
+          </aside>
+          <main class="content" id="main"></main>
         </div>
       </div>`;
-    const layout = $('.layout');
-    $('#menu').addEventListener('click', (e) => { e.stopPropagation(); layout.classList.toggle('nav-open'); });
-    layout.addEventListener('click', (e) => {
-      if (layout.classList.contains('nav-open') && !e.target.closest('.sidebar')) layout.classList.remove('nav-open');
-    });
-    $('#switch').addEventListener('click', () => go('/shops'));
-    $('#logout').addEventListener('click', logout);
     const main = $('#main');
-    SHOP_PAGES[page][2](main).catch((err) => {
+    const refresh = () => SHOP_PAGES[page][2](main);
+    bindUserMenu();
+    $$('[data-set-theme]').forEach((b) => b.addEventListener('click', () => {
+      setTheme(b.dataset.setTheme);
+      $$('[data-set-theme]').forEach((x) => x.classList.toggle('active', x === b));
+    }));
+    $('[data-logout]').addEventListener('click', logout);
+    $$('[data-q]').forEach((b) => b.addEventListener('click', () => {
+      const q = b.dataset.q;
+      if (q === 'sale') go(`/shop/${id}/sell`);
+      if (q === 'item') itemModal(null, refresh);
+      if (q === 'purchase') purchaseModal(null, refresh);
+      if (q === 'expense') expenseModal(null, refresh);
+    }));
+    $('#tb-search').addEventListener('click', () => {
+      if (page === 'inventory') { const q = $('#q'); if (q) q.focus(); } else go(`/shop/${id}/inventory`);
+    });
+    $('#tb-help').addEventListener('click', () => openModal({
+      title: 'How your profit is calculated',
+      body: `<div class="pl" style="max-width:none">
+        <div><span>Revenue</span><span class="muted">Sales after discounts</span></div>
+        <div><span>− Cost of goods sold</span><span class="muted">Purchase price of what you sold</span></div>
+        <div class="total"><span>= Gross profit</span><span></span></div>
+        <div><span>− Expenses</span><span class="muted">Rent, salaries, bills…</span></div>
+        <div class="final"><span>= Net profit</span><span></span></div></div>
+        <p class="muted small" style="margin-bottom:0">Buying stock is not an expense on the day you buy it. It is counted as cost of goods sold when those items sell.</p>`,
+    }));
+    // Low-stock alerts in the bell
+    let lowStock = [];
+    api('GET', `${base()}/summary?from=${todayStr()}&to=${todayStr()}`).then((s) => {
+      lowStock = s.low_stock;
+      const dot = $('#tb-bell .dot');
+      if (dot) dot.classList.toggle('hidden', !lowStock.length);
+    }).catch(() => {});
+    $('#tb-bell').addEventListener('click', () => openModal({
+      title: 'Low stock alerts',
+      body: lowStock.length ? `<div class="table-wrap plain"><table><tbody>${lowStock.map((i) => `
+        <tr><td><strong>${esc(i.name)}</strong><div class="small muted">Alert at ${qtyFmt(i.low_stock)} ${esc(i.unit)}</div></td>
+        <td class="right"><span class="badge ${i.stock_qty <= 0 ? 'out' : 'low'}">${qtyFmt(i.stock_qty)} ${esc(i.unit)} left</span></td></tr>`).join('')}
+        </tbody></table></div>` : emptyState('check', 'All stocked up. Nothing is running low.'),
+    }));
+    refresh().catch((err) => {
       main.innerHTML = `<div class="error">${esc(err.message)}</div>`;
     });
   }
 
-  function pageHead(title, actionsHtml = '') {
-    return `<div class="page-head"><h1>${esc(title)}</h1><span class="spacer"></span>${actionsHtml}</div>`;
+  function pageHead(title, actionsHtml = '', sub = '') {
+    return `<div class="page-head"><div><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div><span class="spacer"></span><div class="row">${actionsHtml}</div></div>`;
   }
 
+  const emptyState = (ico, text) => `<div class="empty"><div class="chip-ico">${icon(ico)}</div>${text}</div>`;
+
   // ---------- dashboard ----------
+  function greeting() {
+    const h = new Date().getHours();
+    return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  }
+
+  // The period of the same length just before the selected one, for comparisons.
+  function previousRange() {
+    const r = periodRange();
+    if (!r.from || !r.to) return null;
+    const from = new Date(r.from + 'T00:00:00'), to = new Date(r.to + 'T00:00:00');
+    const days = Math.round((to - from) / 86400e3) + 1;
+    const pTo = new Date(from); pTo.setDate(pTo.getDate() - 1);
+    const pFrom = new Date(pTo); pFrom.setDate(pFrom.getDate() - days + 1);
+    return { from: ymd(pFrom), to: ymd(pTo) };
+  }
+
+  function delta(cur, prev, { invert = false } = {}) {
+    if (prev == null) return '';
+    if (!prev) return cur ? `<span class="delta flat">new</span>` : `<span class="delta flat">–</span>`;
+    const ch = ((cur - prev) / Math.abs(prev)) * 100;
+    if (Math.abs(ch) < 0.05) return `<span class="delta flat">0%</span>`;
+    const good = invert ? ch < 0 : ch > 0;
+    return `<span class="delta ${good ? '' : 'down'}">${icon(ch > 0 ? 'arrowUp' : 'arrowDown', 'sm')}${Math.abs(ch).toFixed(Math.abs(ch) >= 10 ? 0 : 1)}%</span>`;
+  }
+
+  const PAY_STATUS = { cash: 'green', card: 'violet', mobile: 'accent', bank: 'amber', credit: 'red', other: '' };
+  const saleNo = (id) => `INV-${String(id).padStart(5, '0')}`;
+
   async function renderDashboard(main) {
-    main.innerHTML = pageHead('Dashboard', `
-      <button id="q-expense">+ Expense</button>
-      <button id="q-item">+ Item</button>
-      <button class="primary" id="q-sale">🧾 New sale</button>`) + '<div id="pp"></div><div id="dash" style="margin-top:14px"><div class="muted">Loading…</div></div>';
-    $('#q-sale').addEventListener('click', () => go(`/shop/${state.shop.id}/sell`));
-    $('#q-item').addEventListener('click', () => itemModal(null, () => renderDashboard(main)));
-    $('#q-expense').addEventListener('click', () => expenseModal(null, () => renderDashboard(main)));
+    const firstName = esc(state.user.name.split(' ')[0]);
+    main.innerHTML = pageHead(`${greeting()}, ${firstName}`, '', `Here's how <strong style="color:var(--text);font-weight:600">${esc(state.shop.name)}</strong> is doing. Track stock, sales and profit at a glance.`) +
+      '<div class="toolbar" id="pp"></div><div id="dash"><div class="muted">Loading…</div></div>';
     $('#pp').appendChild(periodPicker(() => renderDashboard(main)));
 
-    const s = await api('GET', `${base()}/summary?${rangeQuery()}`);
+    const prev = previousRange();
+    const [s, p, sales] = await Promise.all([
+      api('GET', `${base()}/summary?${rangeQuery()}`),
+      prev ? api('GET', `${base()}/summary?from=${prev.from}&to=${prev.to}`) : Promise.resolve(null),
+      api('GET', `${base()}/sales?${rangeQuery()}`),
+    ]);
+    const vs = prev ? 'vs previous period' : esc(periodLabel());
     const loss = s.net_profit < 0;
     const empty = s.product_count + s.service_count === 0;
+    const spendPct = s.revenue > 0 ? Math.min(((s.cogs + s.expenses) / s.revenue) * 100, 100) : (s.expenses > 0 ? 100 : 0);
+    const kpi = (cls, label, ico, value, d, valueCls = '') => `
+      <div class="kpi ${cls}">
+        <div class="top"><span class="label">${label}</span><span class="chip-ico">${icon(ico, 'sm')}</span></div>
+        <div class="value ${valueCls}">${value}</div>
+        <div class="sub">${d}<span>${esc(periodLabel())}</span></div>
+      </div>`;
+
     $('#dash').innerHTML = `
-      ${empty ? `<div class="card" style="margin-bottom:14px;background:var(--primary-soft);border-color:#d8dbff">
-        <h2>👋 Let's set up your shop</h2>
-        <p style="margin:6px 0 12px">1. Add the products or services you sell &nbsp;→&nbsp; 2. Record sales &nbsp;→&nbsp; 3. Track expenses. Your profit is calculated automatically.</p>
-        <button class="primary" id="start-item">Add your first item</button></div>` : ''}
-      <div class="kpis">
-        <div class="kpi highlight ${loss ? 'loss' : ''}"><div class="label">Net profit</div><div class="value">${money(s.net_profit)}</div>
-          <div class="sub">${pct(s.net_margin)} net margin · ${esc(periodLabel())}</div></div>
-        <div class="kpi"><div class="label">Sales revenue</div><div class="value">${money(s.revenue)}</div><div class="sub">${s.sales_count} sale${s.sales_count === 1 ? '' : 's'}</div></div>
-        <div class="kpi"><div class="label">Cost of goods sold</div><div class="value">${money(s.cogs)}</div><div class="sub">Purchase price of what you sold</div></div>
-        <div class="kpi"><div class="label">Gross profit</div><div class="value ${signCls(s.gross_profit)}">${money(s.gross_profit)}</div><div class="sub">${pct(s.gross_margin)} margin</div></div>
-        <div class="kpi"><div class="label">Expenses</div><div class="value">${money(s.expenses)}</div><div class="sub">Rent, salaries, bills…</div></div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><div class="label">Stock value (cost)</div><div class="value">${money(s.inventory_value_cost)}</div><div class="sub">What your stock cost you</div></div>
-        <div class="kpi"><div class="label">Stock value (retail)</div><div class="value">${money(s.inventory_value_retail)}</div><div class="sub">If you sell it all · ${money(s.inventory_value_retail - s.inventory_value_cost)} potential profit</div></div>
-        <div class="kpi"><div class="label">Spent on stock</div><div class="value">${money(s.purchases)}</div><div class="sub">Purchases in this period</div></div>
-        <div class="kpi"><div class="label">Catalog</div><div class="value">${s.product_count + s.service_count}</div><div class="sub">${s.product_count} products · ${s.service_count} services</div></div>
-      </div>
-      <div class="two-col">
-        <div class="card"><div class="card-head"><h2>Revenue & profit</h2><span class="spacer"></span><span class="muted small">by ${s.granularity}</span></div>
-          <div class="chart">${chartSvg(s.series, s.granularity)}</div>
-          <div class="legend"><span><i style="background:#c7cbff"></i>Revenue</span><span><i style="background:#14855a"></i>Net profit</span><span><i style="background:#e0787d"></i>Expenses</span></div>
+      ${empty ? `<div class="card" style="margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <span class="chip-ico" style="background:var(--accent-soft);color:var(--accent);width:44px;height:44px">${icon('sparkle')}</span>
+        <div style="flex:1;min-width:220px"><h2>Let's set up your shop</h2>
+        <p class="muted" style="margin:4px 0 0">Add the products or services you sell, record sales and expenses, and your profit is worked out automatically.</p></div>
+        <button class="primary" id="start-item">${icon('plus', 'sm')} Add your first item</button></div>` : ''}
+      <div class="dash">
+        <div class="left-stack" style="grid-row: span 3">
+          <div class="card balance">
+            <div class="row"><span class="muted">Net profit</span><span class="spacer"></span><span class="badge">${esc(state.shop.currency)}</span></div>
+            <div class="big ${loss ? 'neg' : ''}">${money(s.net_profit)}</div>
+            <div class="sub row small muted">${p ? delta(s.net_profit, p.net_profit) : ''}<span>${vs}</span></div>
+            <div class="actions">
+              <button class="primary" id="q-sale">${icon('cart', 'sm')} New sale</button>
+              <button class="soft" id="q-expense">${icon('wallet', 'sm')} Expense</button>
+            </div>
+            <div class="tile">
+              <div class="row small" style="margin-bottom:12px"><strong style="font-weight:600">Stock</strong><span class="muted">|&nbsp; ${s.product_count} products · ${s.service_count} services</span>
+                <span class="spacer"></span><button class="ghost sm icon" id="q-item" title="Add item">${icon('plus', 'sm')}</button></div>
+              <div class="mini-tiles">
+                <div class="mini"><div class="t">${icon('coins', 'sm')} At cost</div><div class="v" title="${esc(money(s.inventory_value_cost))}">${money(s.inventory_value_cost)}</div><div class="s muted">Your cost</div></div>
+                <div class="mini"><div class="t">${icon('tag', 'sm')} At retail</div><div class="v" title="${esc(money(s.inventory_value_retail))}">${money(s.inventory_value_retail)}</div><div class="s pos">+${money(s.inventory_value_retail - s.inventory_value_cost)}</div></div>
+                <div class="mini"><div class="t">${icon('alert', 'sm')} Low</div><div class="v">${s.low_stock.length}</div><div class="s ${s.low_stock.length ? 'neg' : 'pos'}">${s.low_stock.length ? 'Need restock' : 'All good'}</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Spending vs. revenue</h2></div>
+            <div class="progress"><span style="width:${spendPct}%"></span></div>
+            <div class="row small" style="margin-top:10px"><span><strong>${money(s.cogs + s.expenses)}</strong> <span class="muted">costs out of</span></span>
+              <span class="spacer"></span><strong>${money(s.revenue)}</strong></div>
+            <div class="hint">Cost of goods sold plus expenses, against what you took in.</div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Low stock</h2><span class="spacer"></span><a class="small muted" href="#/shop/${state.shop.id}/inventory">View all</a></div>
+            ${s.low_stock.length ? `<div class="table-wrap plain"><table><tbody>${s.low_stock.slice(0, 6).map((i) => `
+              <tr><td><strong>${esc(i.name)}</strong></td><td class="right"><span class="badge ${i.stock_qty <= 0 ? 'out' : 'low'}">${qtyFmt(i.stock_qty)} ${esc(i.unit)}</span></td></tr>`).join('')}
+              </tbody></table></div>` : emptyState('check', 'All stocked up')}
+          </div>
+          <div class="card">
+          <div class="card-head"><h2>Most profitable</h2></div>
+          ${s.top_items.length ? `<div class="table-wrap plain"><table><tbody>${s.top_items.map((t) => `
+            <tr><td><div class="item-cell"><span class="thumb ${t.type}">${icon(t.type === 'service' ? 'tool' : 'box', 'sm')}</span>
+              <div><strong>${esc(t.name)}</strong><div class="small muted">${qtyFmt(t.qty)} sold · ${money(t.revenue)}</div></div></div></td>
+              <td class="right"><strong class="${signCls(t.profit)}">${money(t.profit)}</strong></td></tr>`).join('')}
+            </tbody></table></div>` : emptyState('trend', 'No sales in this period yet.')}
         </div>
-        <div class="card"><div class="card-head"><h2>⚠️ Low stock</h2></div>
-          ${s.low_stock.length ? `<table><tbody>${s.low_stock.map((i) => `
-            <tr><td>${esc(i.name)}</td><td class="right"><span class="badge ${i.stock_qty <= 0 ? 'out' : 'low'}">${qtyFmt(i.stock_qty)} ${esc(i.unit)}</span></td></tr>`).join('')}
-            </tbody></table>` : '<div class="empty">All stocked up 👍</div>'}
         </div>
-      </div>
-      <div class="two-col">
-        <div class="card"><div class="card-head"><h2>Most profitable items</h2></div>
-          ${s.top_items.length ? `<div class="table-wrap"><table><thead><tr><th>Item</th><th class="right">Sold</th><th class="right">Revenue</th><th class="right">Profit</th></tr></thead>
-          <tbody>${s.top_items.map((t) => `<tr><td>${esc(t.name)} <span class="badge ${t.type}">${t.type}</span></td>
-            <td class="right">${qtyFmt(t.qty)}</td><td class="right">${money(t.revenue)}</td><td class="right ${signCls(t.profit)}">${money(t.profit)}</td></tr>`).join('')}
-          </tbody></table></div>` : '<div class="empty">No sales in this period yet.</div>'}
+
+        <div class="card">
+          <div class="quad">
+            ${kpi('hero', 'Revenue', 'trend', money(s.revenue), p ? delta(s.revenue, p.revenue) : '')}
+            ${kpi('', 'Cost of goods', 'box', money(s.cogs), p ? delta(s.cogs, p.cogs, { invert: true }) : '')}
+            ${kpi('', 'Gross profit', 'coins', money(s.gross_profit), p ? delta(s.gross_profit, p.gross_profit) : '')}
+            ${kpi('', 'Expenses', 'wallet', money(s.expenses), p ? delta(s.expenses, p.expenses, { invert: true }) : '')}
+          </div>
         </div>
-        <div class="card"><div class="card-head"><h2>Expenses by category</h2></div>
+
+        <div class="card chart-card">
+          <div class="card-head" style="margin-bottom:12px"><div><h2>Revenue &amp; profit</h2><p>${s.sales_count} sale${s.sales_count === 1 ? '' : 's'} · ${pct(s.gross_margin)} gross margin · by ${s.granularity}</p></div></div>
+          <div class="chart-box">
+            <div class="head">Profit and costs<span class="spacer"></span>
+              <span class="legend"><span><i style="background:var(--accent)"></i>Profit</span><span><i style="background:var(--ink)"></i>Costs</span></span></div>
+            <div class="chart">${chartSvg(s.series, s.granularity)}</div>
+          </div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head"><h2>Recent sales</h2><span class="spacer"></span>
+            <div class="input-icon" style="width:220px">${icon('search', 'sm')}<input id="rs-q" placeholder="Search" style="height:38px" /></div>
+            <button class="sm" style="height:38px" id="rs-all">View all ${icon('arrowRight', 'sm')}</button></div>
+          <div class="table-wrap" id="rs-table"></div>
+        </div>
+
+        <div class="card span-2">
+          <div class="card-head"><h2>Expenses by category</h2><span class="spacer"></span><a class="small muted" href="#/shop/${state.shop.id}/expenses">Manage</a></div>
           ${barList(s.expense_categories.map((c) => [c.category, c.amount]))}
         </div>
       </div>`;
+
+    const drawSales = (q = '') => {
+      const rows = sales.filter((x) => !q || (saleNo(x.id) + ' ' + x.customer + ' ' + x.lines.map((l) => l.item_name).join(' ')).toLowerCase().includes(q)).slice(0, 6);
+      $('#rs-table').innerHTML = rows.length ? `<table>
+        <thead><tr><th>Sale ID</th><th>Items</th><th class="right">Amount</th><th class="right">Profit</th><th>Payment</th><th>Date</th></tr></thead>
+        <tbody>${rows.map((x) => {
+          const first = x.lines[0] || { item_name: '', item_type: 'product' };
+          return `<tr class="clickable" data-id="${x.id}"><td class="nowrap">${saleNo(x.id)}</td>
+            <td><div class="item-cell"><span class="thumb ${first.item_type}">${icon(first.item_type === 'service' ? 'tool' : 'box', 'sm')}</span>
+              <span><strong>${esc(first.item_name)}</strong>${x.lines.length > 1 ? ` <span class="muted small">+${x.lines.length - 1} more</span>` : ''}
+              ${x.customer ? `<div class="small muted">${esc(x.customer)}</div>` : ''}</span></div></td>
+            <td class="right"><strong>${money(x.total)}</strong></td><td class="right ${signCls(x.profit)}">${money(x.profit)}</td>
+            <td><span class="status ${PAY_STATUS[x.payment_method] || ''}">${esc(PAY[x.payment_method] || x.payment_method)}</span></td>
+            <td class="nowrap">${fmtDate(x.date)}</td></tr>`;
+        }).join('')}</tbody></table>`
+        : `<div class="empty">${q ? 'No sales match your search.' : 'No sales in this period yet.'}</div>`;
+      $$('#rs-table tr[data-id]').forEach((tr) => tr.addEventListener('click', () => saleModal(sales.find((x) => x.id === Number(tr.dataset.id)))));
+    };
+    drawSales();
+    $('#rs-q').addEventListener('input', (e) => drawSales(e.target.value.toLowerCase()));
+    $('#rs-all').addEventListener('click', () => go(`/shop/${state.shop.id}/sales`));
+    $('#q-sale').addEventListener('click', () => go(`/shop/${state.shop.id}/sell`));
+    $('#q-item').addEventListener('click', () => itemModal(null, () => renderDashboard(main)));
+    $('#q-expense').addEventListener('click', () => expenseModal(null, () => renderDashboard(main)));
     const startBtn = $('#start-item');
     if (startBtn) startBtn.addEventListener('click', () => itemModal(null, () => renderDashboard(main)));
   }
 
   function barList(rows) {
-    if (!rows.length) return '<div class="empty">Nothing recorded in this period.</div>';
+    if (!rows.length) return emptyState('wallet', 'Nothing recorded in this period.');
     const max = Math.max(...rows.map((r) => r[1]), 1);
     return `<div class="bar-list">${rows.map(([label, v]) => `
       <div class="bar-row"><div class="bar-top"><span>${esc(label)}</span><strong>${money(v)}</strong></div>
       <div class="bar"><span style="width:${(v / max) * 100}%"></span></div></div>`).join('')}</div>`;
   }
 
+  // Stacked bars: costs (ink) at the bottom, net profit (hatched orange) on top. Pure HTML/CSS so it stays crisp at any width.
   function chartSvg(series, gran) {
-    if (!series.length) return '<div class="empty" style="height:240px;display:grid;place-items:center">No data for this period yet.</div>';
-    const W = 640, H = 240, L = 56, R = 10, T = 12, B = 28;
-    const vals = series.flatMap((r) => [r.revenue, r.net, r.expenses]);
-    let max = Math.max(...vals, 0), min = Math.min(...vals, 0);
-    if (max === min) max = min + 1;
-    const y = (v) => T + ((max - v) / (max - min)) * (H - T - B);
-    const n = series.length, slot = (W - L - R) / n, bw = Math.max(Math.min(slot * 0.36, 26), 2);
-    const x = (i) => L + slot * i + slot / 2;
-    const ticks = 4;
-    let grid = '';
-    for (let i = 0; i <= ticks; i++) {
-      const v = min + ((max - min) * i) / ticks;
-      grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f5"/>
-        <text x="${L - 6}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#8a90a2">${esc(shortMoney(v))}</text>`;
-    }
-    const labelEvery = Math.ceil(n / 10);
+    if (!series.length) return emptyState('chart', 'No data for this period yet.');
+    const rows = series.map((r) => ({ ...r, costs: Math.max(r.revenue - r.net, 0), profit: Math.max(r.net, 0) }));
+    const maxV = Math.max(...rows.map((r) => r.costs + r.profit), 1);
+    const step = niceStep(maxV / 4);
+    const max = Math.ceil(maxV / step) * step;
+    const ticks = [];
+    for (let v = max; v >= 0; v -= step) ticks.push(v);
+    const labelEvery = rows.length > 8 ? Math.ceil(rows.length / 8) : 1;
     const label = (p) => {
-      if (gran === 'month') { const [yy, mm] = p.split('-'); return new Date(yy, mm - 1, 1).toLocaleDateString(undefined, { month: 'short', year: '2-digit' }); }
-      const d = new Date(p + 'T00:00:00'); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      if (gran === 'month') { const [yy, mm] = p.split('-'); return new Date(yy, mm - 1, 1).toLocaleDateString(undefined, { month: 'short' }); }
+      return new Date(p + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     };
-    const bars = series.map((r, i) => `
-      <rect x="${x(i) - bw}" y="${Math.min(y(r.revenue), y(0))}" width="${bw}" height="${Math.abs(y(0) - y(r.revenue))}" rx="2" fill="#c7cbff"><title>${esc(label(r.period))} revenue: ${esc(money(r.revenue))}</title></rect>
-      <rect x="${x(i)}" y="${Math.min(y(r.expenses), y(0))}" width="${bw}" height="${Math.abs(y(0) - y(r.expenses))}" rx="2" fill="#f2b8bb"><title>${esc(label(r.period))} expenses: ${esc(money(r.expenses))}</title></rect>
-      ${i % labelEvery === 0 ? `<text x="${x(i)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#8a90a2">${esc(label(r.period))}</text>` : ''}`).join('');
-    const line = series.map((r, i) => `${i ? 'L' : 'M'}${x(i)},${y(r.net)}`).join(' ');
-    const dots = series.map((r, i) => `<circle cx="${x(i)}" cy="${y(r.net)}" r="3" fill="#14855a"><title>${esc(label(r.period))} net profit: ${esc(money(r.net))}</title></circle>`).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Revenue and profit chart">
-      ${grid}<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#c9ccd8"/>
-      ${bars}<path d="${line}" fill="none" stroke="#14855a" stroke-width="2"/>${dots}</svg>`;
+    const h = (v) => (v / max) * 100;
+    return `<div class="cchart" style="--n:${rows.length}">
+      <div class="y">${ticks.map((v) => `<span>${esc(shortMoney(v))}</span>`).join('')}</div>
+      <div class="plot">
+        <div class="grid-lines">${ticks.map(() => '<i></i>').join('')}</div>
+        <div class="bars">${rows.map((r, i) => `
+          <div class="col" title="${esc(`${label(r.period)}\nRevenue ${money(r.revenue)}\nCosts ${money(r.costs)}\nNet ${money(r.net)}`)}">
+            <div class="stack">
+              ${r.profit > 0 ? `<div class="seg-profit" style="height:${h(r.profit)}%"></div>` : ''}
+              ${r.costs > 0 ? `<div class="seg-cost ${r.net < 0 ? 'loss' : ''}" style="height:${h(r.costs)}%"></div>` : ''}
+            </div>
+            <span class="x">${i % labelEvery === 0 ? esc(label(r.period)) : ''}</span>
+          </div>`).join('')}</div>
+      </div></div>`;
+  }
+  function niceStep(raw) {
+    if (raw <= 0) return 1;
+    const mag = 10 ** Math.floor(Math.log10(raw));
+    const n = raw / mag;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
   }
   function shortMoney(v) {
     const a = Math.abs(v);
-    const s = a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(1) + 'k' : a.toFixed(0);
+    const s = a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? +(a / 1e3).toFixed(1) + 'k' : String(+a.toFixed(0));
     return (v < 0 ? '-' : '') + s;
   }
 
@@ -493,9 +755,10 @@
   let invFilter = { type: '', q: '', archived: false };
 
   async function renderInventory(main) {
-    main.innerHTML = pageHead('Inventory', `<button id="restock">🚚 Record purchase</button><button class="primary" id="add">+ Add item</button>`) + `
+    main.innerHTML = pageHead('Inventory', `<button id="restock">${icon('truck', 'sm')} Record purchase</button><button class="primary" id="add">${icon('plus', 'sm')} Add item</button>`,
+      'Everything you sell, with what it costs you, what you charge and how much is in stock.') + `
       <div class="card">
-        <div class="row" style="margin-bottom:10px">
+        <div class="card-head">
           <div class="seg">
             <button data-t="" class="${invFilter.type === '' ? 'on' : ''}">All</button>
             <button data-t="product" class="${invFilter.type === 'product' ? 'on' : ''}">Products</button>
@@ -503,7 +766,7 @@
           </div>
           <span class="spacer"></span>
           <label class="check small"><input type="checkbox" id="arch" ${invFilter.archived ? 'checked' : ''}/> Show archived</label>
-          <input class="search" id="q" placeholder="Search name, SKU, category…" value="${esc(invFilter.q)}" />
+          <div class="input-icon search">${icon('search', 'sm')}<input id="q" placeholder="Search name, SKU, category…" value="${esc(invFilter.q)}" /></div>
         </div>
         <div class="table-wrap" id="inv-table"><div class="muted">Loading…</div></div>
       </div>`;
@@ -521,7 +784,7 @@
       const el = $('#inv-table');
       if (!el) return;
       if (!items.length) {
-        el.innerHTML = `<div class="empty">${invFilter.q ? 'No items match your search.' : 'No items yet. Add a product or service to get started.'}</div>`;
+        el.innerHTML = emptyState('box', invFilter.q ? 'No items match your search.' : 'No items yet. Add a product or service to get started.');
         return;
       }
       el.innerHTML = `<table>
@@ -533,19 +796,20 @@
           const stock = !i.track_stock ? '<span class="muted">—</span>'
             : `<span class="badge ${i.stock_qty <= 0 ? 'out' : i.stock_qty <= i.low_stock ? 'low' : 'ok'}">${qtyFmt(i.stock_qty)} ${esc(i.unit)}</span>`;
           return `<tr data-id="${i.id}">
-            <td><strong>${esc(i.name)}</strong>${i.active ? '' : ' <span class="badge">archived</span>'}
-              <div class="small muted">${[i.category, i.sku && 'SKU ' + i.sku].filter(Boolean).map(esc).join(' · ')}</div></td>
+            <td><div class="item-cell"><span class="thumb ${i.type}">${icon(i.type === 'service' ? 'tool' : 'box', 'sm')}</span><div>
+              <strong>${esc(i.name)}</strong>${i.active ? '' : ' <span class="badge">archived</span>'}
+              <div class="small muted">${[i.category, i.sku && 'SKU ' + i.sku].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div></div></div></td>
             <td><span class="badge ${i.type}">${i.type}</span></td>
             <td class="right">${money(i.cost_price)}</td>
             <td class="right">${money(i.sell_price)}<div class="small muted">per ${esc(i.unit)}</div></td>
             <td class="right ${signCls(unitProfit)}">${money(unitProfit)}<div class="small muted">${pct(margin)}</div></td>
             <td class="right">${stock}</td>
             <td class="actions">
-              ${i.track_stock ? `<button class="sm" data-act="restock" title="Record purchase">+ Stock</button>
-                <button class="sm" data-act="adjust" title="Adjust stock">±</button>` : ''}
-              <button class="sm" data-act="history" title="History">🕘</button>
-              <button class="sm" data-act="edit">Edit</button>
-              ${i.active ? '<button class="sm danger" data-act="delete" title="Delete">🗑</button>' : '<button class="sm" data-act="restore">Restore</button>'}
+              ${i.track_stock ? `<button data-act="restock" title="Record purchase">${icon('plus', 'sm')} Stock</button>
+                <button class="icon" data-act="adjust" title="Adjust stock">${icon('sliders', 'sm')}</button>` : ''}
+              <button class="icon" data-act="history" title="History">${icon('history', 'sm')}</button>
+              <button class="icon" data-act="edit" title="Edit">${icon('edit', 'sm')}</button>
+              ${i.active ? `<button class="icon danger" data-act="delete" title="Delete">${icon('trash', 'sm')}</button>` : '<button data-act="restore">Restore</button>'}
             </td></tr>`;
         }).join('')}</tbody></table>`;
       $$('[data-act]', el).forEach((b) => b.addEventListener('click', async () => {
@@ -586,8 +850,8 @@
           <div class="error form-error hidden"></div>
           <input type="hidden" name="type" value="${it.type}" />
           <div class="type-pick">
-            <button type="button" data-type="product" class="${it.type === 'product' ? 'on' : ''}">📦 Product<small>Physical goods you keep in stock</small></button>
-            <button type="button" data-type="service" class="${it.type === 'service' ? 'on' : ''}">🛠️ Service<small>Work you do: repairs, haircuts, delivery…</small></button>
+            <button type="button" data-type="product" class="${it.type === 'product' ? 'on' : ''}"><span class="row" style="gap:8px">${icon('box', 'sm')} <b style="font-weight:600">Product</b></span><small>Physical goods you keep in stock</small></button>
+            <button type="button" data-type="service" class="${it.type === 'service' ? 'on' : ''}"><span class="row" style="gap:8px">${icon('tool', 'sm')} <b style="font-weight:600">Service</b></span><small>Work you do: repairs, haircuts, delivery…</small></button>
           </div>
           <div class="fields">
             <div class="field full"><label>Name</label><input name="name" required value="${esc(it.name || '')}" /></div>
@@ -676,7 +940,7 @@
 
   async function historyModal(item) {
     const { history } = await api('GET', `${base()}/items/${item.id}/history`);
-    const kindLabel = { purchase: '🚚 Purchase', sale: '💰 Sale', adjustment: '± Adjustment' };
+    const kindLabel = { purchase: '<span class="status amber">Purchase</span>', sale: '<span class="status green">Sale</span>', adjustment: '<span class="status violet">Adjustment</span>' };
     openModal({
       title: `History — ${item.name}`,
       wide: true,
@@ -684,7 +948,7 @@
         <tbody>${history.map((h) => `<tr><td class="nowrap">${fmtDate(h.date)}</td><td>${kindLabel[h.kind]}</td>
           <td class="right ${signCls(h.change)}">${h.change > 0 ? '+' : ''}${qtyFmt(h.change)}</td>
           <td class="right">${h.price == null ? '' : money(h.price)}</td><td>${esc(h.detail || '')}</td></tr>`).join('')}</tbody></table></div>`
-        : '<div class="empty">No history yet.</div>',
+        : emptyState('history', 'No history yet.'),
     });
   }
 
@@ -736,8 +1000,8 @@
   }
 
   async function renderPurchases(main) {
-    main.innerHTML = pageHead('Purchases', '<button class="primary" id="add">+ Record purchase</button>') +
-      '<div id="pp"></div><div class="card" style="margin-top:14px"><div class="table-wrap" id="tbl">Loading…</div></div>';
+    main.innerHTML = pageHead('Purchases', `<button class="primary" id="add">${icon('plus', 'sm')} Record purchase</button>`, 'Stock you bought from suppliers. Each purchase raises stock and updates the average cost.') +
+      '<div class="toolbar" id="pp"></div><div class="card"><div class="table-wrap" id="tbl">Loading…</div></div>';
     const reload = () => renderPurchases(main);
     $('#pp').appendChild(periodPicker(reload));
     $('#add').addEventListener('click', () => purchaseModal(null, reload));
@@ -748,9 +1012,9 @@
       <tbody>${rows.map((r) => `<tr><td class="nowrap">${fmtDate(r.date)}</td><td>${esc(r.item_name)}${r.note ? `<div class="small muted">${esc(r.note)}</div>` : ''}</td>
         <td>${esc(r.supplier)}</td><td class="right">${qtyFmt(r.qty)} ${esc(r.unit)}</td><td class="right">${money(r.unit_cost)}</td>
         <td class="right">${money(r.qty * r.unit_cost)}</td>
-        <td class="actions"><button class="sm danger" data-del="${r.id}">🗑</button></td></tr>`).join('')}</tbody>
+        <td class="actions"><button class="icon danger" data-del="${r.id}" title="Delete">${icon('trash', 'sm')}</button></td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="5">Total spent on stock</td><td class="right">${money(total)}</td><td></td></tr></tfoot></table>`
-      : '<div class="empty">No purchases in this period.</div>';
+      : emptyState('truck', 'No purchases in this period.');
     $$('[data-del]').forEach((b) => b.addEventListener('click', async () => {
       if (!(await confirmBox('Delete this purchase? The stock it added will be removed.'))) return;
       try { await api('DELETE', `${base()}/purchases/${b.dataset.del}`); toast('Purchase deleted'); reload(); }
@@ -765,15 +1029,15 @@
   async function renderSell(main) {
     if (cartShop !== state.shop.id) { cart = []; cartShop = state.shop.id; }
     const items = await api('GET', `${base()}/items`);
-    main.innerHTML = pageHead('New sale') + `
+    main.innerHTML = pageHead('New sale', '', 'Tap items to add them to the cart. You see the profit before you complete the sale.') + `
       <div class="pos-layout">
         <div class="card">
-          <div class="row"><input id="pos-q" class="search" placeholder="🔍 Search items…" style="max-width:none;flex:1" />
+          <div class="row"><div class="input-icon" style="flex:1;min-width:200px">${icon('search', 'sm')}<input id="pos-q" placeholder="Search items…" /></div>
             <div class="seg"><button data-t="" class="on">All</button><button data-t="product">Products</button><button data-t="service">Services</button></div></div>
           <div class="pos-items" id="pos-items"></div>
         </div>
         <div class="card cart">
-          <div class="card-head"><h2>Cart</h2><span class="spacer"></span><button class="sm ghost" id="clear">Clear</button></div>
+          <div class="card-head"><h2>Current sale</h2><span class="spacer"></span><button class="sm soft" id="clear">Clear</button></div>
           <div id="cart-lines"></div>
           <form id="sale-form">
             <div class="error form-error hidden"></div>
@@ -786,7 +1050,7 @@
               <div class="field"><label>Date</label><input name="date" type="date" value="${todayStr()}" /></div>
             </div>
             <div class="totals" id="totals"></div>
-            <button class="primary" type="submit" style="width:100%;justify-content:center;padding:12px">Complete sale</button>
+            <button class="primary lg" type="submit" style="width:100%">${icon('check', 'sm')} Complete sale</button>
           </form>
         </div>
       </div>`;
@@ -796,12 +1060,12 @@
       const list = items.filter((i) => (!type || i.type === type) && (!q || (i.name + ' ' + i.sku + ' ' + i.category).toLowerCase().includes(q)));
       grid.innerHTML = list.length ? list.map((i) => `
         <button class="pos-item" data-id="${i.id}" ${i.track_stock && i.stock_qty <= 0 ? 'disabled' : ''}>
-          <span class="badge ${i.type}">${i.type}</span>
+          <div class="top"><span class="badge ${i.type}">${i.type}</span><span class="add">${icon('plus', 'sm')}</span></div>
           <div class="name" title="${esc(i.name)}">${esc(i.name)}</div>
           <div class="price">${money(i.sell_price)}</div>
           <div class="small muted">${i.track_stock ? `${qtyFmt(i.stock_qty)} ${esc(i.unit)} left` : `per ${esc(i.unit)}`}</div>
         </button>`).join('')
-        : `<div class="empty" style="grid-column:1/-1">${items.length ? 'No matches.' : 'No items yet — add products or services in Inventory first.'}</div>`;
+        : `<div style="grid-column:1/-1">${emptyState('box', items.length ? 'No matches.' : 'No items yet. Add products or services in Inventory first.')}</div>`;
       $$('.pos-item', grid).forEach((b) => b.addEventListener('click', () => {
         const it = items.find((x) => x.id === Number(b.dataset.id));
         const line = cart.find((l) => l.item.id === it.id);
@@ -820,8 +1084,8 @@
             ${l.item.track_stock && l.qty > l.item.stock_qty ? `<div class="small neg">Only ${qtyFmt(l.item.stock_qty)} in stock</div>` : ''}</div>
           <input type="number" step="any" min="0" value="${l.qty}" data-f="qty" />
           <input type="number" step="any" min="0" value="${l.price}" data-f="price" />
-          <button class="sm ghost" data-rm title="Remove">✕</button></div>`).join('')}`
-        : '<div class="empty">Tap an item to add it.</div>';
+          <button class="ghost" data-rm title="Remove">${icon('x', 'sm')}</button></div>`).join('')}`
+        : emptyState('cart', 'Tap an item to add it.');
       $$('.cart-line[data-i]').forEach((row) => {
         const l = cart[Number(row.dataset.i)];
         $$('input', row).forEach((inp) => inp.addEventListener('change', () => {
@@ -867,8 +1131,8 @@
   const PAY = { cash: 'Cash', card: 'Card', mobile: 'Mobile money', bank: 'Bank transfer', credit: 'On credit', other: 'Other' };
 
   async function renderSales(main) {
-    main.innerHTML = pageHead('Sales', `<button id="csv">⬇ Export CSV</button><button class="primary" id="new">🧾 New sale</button>`) +
-      '<div id="pp"></div><div id="sales-kpis" style="margin-top:14px"></div><div class="card"><div class="table-wrap" id="tbl">Loading…</div></div>';
+    main.innerHTML = pageHead('Sales', `<button id="csv">${icon('download', 'sm')} Export CSV</button><button class="primary" id="new">${icon('cart', 'sm')} New sale</button>`, 'Every sale with what it earned you. Click a sale to see its details.') +
+      '<div class="toolbar" id="pp"></div><div id="sales-kpis"></div><div class="card"><div class="card-head"><h2>All sales</h2></div><div class="table-wrap" id="tbl">Loading…</div></div>';
     const reload = () => renderSales(main);
     $('#pp').appendChild(periodPicker(reload));
     $('#new').addEventListener('click', () => go(`/shop/${state.shop.id}/sell`));
@@ -878,24 +1142,27 @@
         sales.flatMap((s) => s.lines.map((l) => [s.id, s.date, s.customer, PAY[s.payment_method] || s.payment_method, l.item_name, l.item_type,
           l.qty, l.unit_price, l.unit_cost, (l.qty * l.unit_price).toFixed(2), (l.qty * (l.unit_price - l.unit_cost)).toFixed(2)])))));
     const rev = sales.reduce((s, x) => s + x.total, 0), cost = sales.reduce((s, x) => s + x.cost_total, 0);
+    const k = (cls, label, ico, v) => `<div class="kpi ${cls}"><div class="top"><span class="label">${label}</span><span class="chip-ico">${icon(ico, 'sm')}</span></div><div class="value">${v}</div></div>`;
     $('#sales-kpis').innerHTML = `<div class="kpis">
-      <div class="kpi"><div class="label">Sales</div><div class="value">${sales.length}</div></div>
-      <div class="kpi"><div class="label">Revenue</div><div class="value">${money(rev)}</div></div>
-      <div class="kpi"><div class="label">Cost</div><div class="value">${money(cost)}</div></div>
-      <div class="kpi"><div class="label">Gross profit</div><div class="value ${signCls(rev - cost)}">${money(rev - cost)}</div></div>
-      <div class="kpi"><div class="label">Avg. sale</div><div class="value">${money(sales.length ? rev / sales.length : 0)}</div></div></div>`;
+      ${k('hero', 'Gross profit', 'coins', money(rev - cost))}
+      ${k('', 'Revenue', 'trend', money(rev))}
+      ${k('', 'Cost', 'box', money(cost))}
+      ${k('', 'Sales', 'receipt', sales.length)}
+      ${k('', 'Average sale', 'tag', money(sales.length ? rev / sales.length : 0))}</div>`;
     $('#tbl').innerHTML = sales.length ? `<table>
-      <thead><tr><th>#</th><th>Date</th><th>Items</th><th>Customer</th><th>Payment</th><th class="right">Total</th><th class="right">Profit</th><th></th></tr></thead>
-      <tbody>${sales.map((s) => `<tr class="clickable" data-id="${s.id}"><td class="muted">${s.id}</td><td class="nowrap">${fmtDate(s.date)}</td>
-        <td>${esc(s.lines.map((l) => `${qtyFmt(l.qty)}× ${l.item_name}`).join(', ')).slice(0, 80)}</td>
-        <td>${esc(s.customer)}</td><td>${esc(PAY[s.payment_method] || s.payment_method)}</td>
-        <td class="right">${money(s.total)}</td><td class="right ${signCls(s.profit)}">${money(s.profit)}</td>
-        <td class="actions"><button class="sm danger" data-del title="Delete sale">🗑</button></td></tr>`).join('')}</tbody></table>`
-      : '<div class="empty">No sales in this period.</div>';
+      <thead><tr><th>Sale ID</th><th>Items</th><th>Customer</th><th>Payment</th><th>Date</th><th class="right">Total</th><th class="right">Profit</th><th></th></tr></thead>
+      <tbody>${sales.map((s) => `<tr class="clickable" data-id="${s.id}"><td class="nowrap">${saleNo(s.id)}</td>
+        <td><div class="item-cell"><span class="thumb ${s.lines[0]?.item_type || 'product'}">${icon(s.lines[0]?.item_type === 'service' ? 'tool' : 'box', 'sm')}</span>
+          <span>${esc(s.lines.map((l) => `${qtyFmt(l.qty)}× ${l.item_name}`).join(', ').slice(0, 70))}</span></div></td>
+        <td>${esc(s.customer) || '<span class="muted">Walk-in</span>'}</td><td><span class="status ${PAY_STATUS[s.payment_method] || ''}">${esc(PAY[s.payment_method] || s.payment_method)}</span></td>
+        <td class="nowrap">${fmtDate(s.date)}</td>
+        <td class="right"><strong>${money(s.total)}</strong></td><td class="right ${signCls(s.profit)}">${money(s.profit)}</td>
+        <td class="actions"><button class="icon danger" data-del title="Delete sale">${icon('trash', 'sm')}</button></td></tr>`).join('')}</tbody></table>`
+      : emptyState('receipt', 'No sales in this period.');
     $$('#tbl tr[data-id]').forEach((tr) => tr.addEventListener('click', async (e) => {
       const sale = sales.find((s) => s.id === Number(tr.dataset.id));
       if (e.target.closest('[data-del]')) {
-        if (!(await confirmBox(`Delete sale #${sale.id}? Stock will be returned to inventory.`))) return;
+        if (!(await confirmBox(`Delete sale ${saleNo(sale.id)}? Stock will be returned to inventory.`))) return;
         await api('DELETE', `${base()}/sales/${sale.id}`); toast('Sale deleted'); reload(); return;
       }
       saleModal(sale);
@@ -904,10 +1171,10 @@
 
   function saleModal(s) {
     openModal({
-      title: `Sale #${s.id}`,
+      title: 'Sale details',
       wide: true,
-      body: `<div class="row small muted" style="margin-bottom:12px"><span>📅 ${fmtDate(s.date)}</span><span>💳 ${esc(PAY[s.payment_method] || s.payment_method)}</span>
-          ${s.customer ? `<span>👤 ${esc(s.customer)}</span>` : ''}</div>
+      body: `<div class="row small muted" style="margin-bottom:12px"><span class="badge">${saleNo(s.id)}</span><span>${fmtDate(s.date)}</span><span class="status ${PAY_STATUS[s.payment_method] || ''}">${esc(PAY[s.payment_method] || s.payment_method)}</span>
+          ${s.customer ? `<span>Customer: <strong>${esc(s.customer)}</strong></span>` : ''}</div>
         <div class="table-wrap"><table><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Price</th><th class="right">Cost</th><th class="right">Total</th><th class="right">Profit</th></tr></thead>
         <tbody>${s.lines.map((l) => `<tr><td>${esc(l.item_name)} <span class="badge ${l.item_type}">${l.item_type}</span></td>
           <td class="right">${qtyFmt(l.qty)}</td><td class="right">${money(l.unit_price)}</td><td class="right">${money(l.unit_cost)}</td>
@@ -949,8 +1216,8 @@
   }
 
   async function renderExpenses(main) {
-    main.innerHTML = pageHead('Expenses', `<button id="csv">⬇ Export CSV</button><button class="primary" id="add">+ Add expense</button>`) +
-      '<div id="pp"></div><div class="two-col" style="margin-top:14px"><div class="card"><div class="table-wrap" id="tbl">Loading…</div></div><div class="card" id="cats"></div></div>';
+    main.innerHTML = pageHead('Expenses', `<button id="csv">${icon('download', 'sm')} Export CSV</button><button class="primary" id="add">${icon('plus', 'sm')} Add expense</button>`, 'Running costs like rent, salaries and bills. They come out of your gross profit.') +
+      '<div class="toolbar" id="pp"></div><div class="two-col"><div class="card"><div class="table-wrap" id="tbl">Loading…</div></div><div class="card" id="cats"></div></div>';
     const reload = () => renderExpenses(main);
     $('#pp').appendChild(periodPicker(reload));
     $('#add').addEventListener('click', () => expenseModal(null, reload));
@@ -962,9 +1229,9 @@
       <thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="right">Amount</th><th></th></tr></thead>
       <tbody>${rows.map((r) => `<tr data-id="${r.id}"><td class="nowrap">${fmtDate(r.date)}</td><td><span class="badge">${esc(r.category)}</span></td>
         <td>${esc(r.description)}</td><td class="right">${money(r.amount)}</td>
-        <td class="actions"><button class="sm" data-edit>Edit</button><button class="sm danger" data-del>🗑</button></td></tr>`).join('')}</tbody>
+        <td class="actions"><button class="icon" data-edit title="Edit">${icon('edit', 'sm')}</button><button class="icon danger" data-del title="Delete">${icon('trash', 'sm')}</button></td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="3">Total</td><td class="right">${money(total)}</td><td></td></tr></tfoot></table>`
-      : '<div class="empty">No expenses in this period.</div>';
+      : emptyState('wallet', 'No expenses in this period.');
     const byCat = {};
     rows.forEach((r) => { byCat[r.category] = (byCat[r.category] || 0) + r.amount; });
     $('#cats').innerHTML = '<div class="card-head"><h2>By category</h2></div>' + barList(Object.entries(byCat).sort((a, b) => b[1] - a[1]));
@@ -980,8 +1247,8 @@
 
   // ---------- reports ----------
   async function renderReports(main) {
-    main.innerHTML = pageHead('Reports', '<button id="csv">⬇ Export item report</button>') +
-      '<div id="pp"></div><div class="grid" style="margin-top:14px" id="rep">Loading…</div>';
+    main.innerHTML = pageHead('Reports', `<button id="csv">${icon('download', 'sm')} Export item report</button>`, 'Your profit and loss statement and how much each item earned.') +
+      '<div class="toolbar" id="pp"></div><div class="grid" id="rep">Loading…</div>';
     const reload = () => renderReports(main);
     $('#pp').appendChild(periodPicker(reload));
     const qs = rangeQuery();
@@ -991,7 +1258,13 @@
         items.map((i) => [i.name, i.type, i.category, i.cost_price, i.sell_price, i.track_stock ? i.stock_qty : '', i.qty_sold, i.revenue, i.cost, i.profit]))));
     const sold = items.filter((i) => i.qty_sold > 0);
     $('#rep').innerHTML = `
-      <div class="card"><div class="card-head"><h2>Profit & loss</h2><span class="spacer"></span><span class="muted small">${esc(periodLabel())}</span></div>
+      <div class="kpis" style="margin:0">
+        <div class="kpi hero ${s.net_profit < 0 ? 'loss' : ''}"><div class="top"><span class="label">Net profit</span><span class="chip-ico">${icon('coins', 'sm')}</span></div><div class="value">${money(s.net_profit)}</div><div class="sub">${pct(s.net_margin)} net margin</div></div>
+        <div class="kpi"><div class="top"><span class="label">Revenue</span><span class="chip-ico">${icon('trend', 'sm')}</span></div><div class="value">${money(s.revenue)}</div><div class="sub">${s.sales_count} sales</div></div>
+        <div class="kpi"><div class="top"><span class="label">Gross profit</span><span class="chip-ico">${icon('chart', 'sm')}</span></div><div class="value">${money(s.gross_profit)}</div><div class="sub">${pct(s.gross_margin)} gross margin</div></div>
+        <div class="kpi"><div class="top"><span class="label">Expenses</span><span class="chip-ico">${icon('wallet', 'sm')}</span></div><div class="value">${money(s.expenses)}</div><div class="sub">${s.expense_categories.length} categories</div></div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Profit &amp; loss</h2><span class="spacer"></span><span class="badge">${esc(periodLabel())}</span></div>
         <div class="pl">
           <div><span>Sales (before discounts)</span><span>${money(s.revenue + s.discounts)}</span></div>
           <div class="indent"><span>Discounts given</span><span>−${money(s.discounts)}</span></div>
@@ -1008,13 +1281,13 @@
         <div class="table-wrap">${items.length ? `<table>
           <thead><tr><th>Item</th><th class="right">Buy price</th><th class="right">Sell price</th><th class="right">In stock</th><th class="right">Sold</th>
             <th class="right">Revenue</th><th class="right">Cost</th><th class="right">Profit</th></tr></thead>
-          <tbody>${items.map((i) => `<tr><td>${esc(i.name)} <span class="badge ${i.type}">${i.type}</span></td>
+          <tbody>${items.map((i) => `<tr><td><div class="item-cell"><span class="thumb ${i.type}">${icon(i.type === 'service' ? 'tool' : 'box', 'sm')}</span><strong>${esc(i.name)}</strong></div></td>
             <td class="right">${money(i.cost_price)}</td><td class="right">${money(i.sell_price)}</td>
             <td class="right">${i.track_stock ? qtyFmt(i.stock_qty) : '—'}</td><td class="right">${qtyFmt(i.qty_sold)}</td>
             <td class="right">${money(i.revenue)}</td><td class="right">${money(i.cost)}</td><td class="right ${signCls(i.profit)}">${money(i.profit)}</td></tr>`).join('')}</tbody>
           <tfoot><tr><td colspan="5">Total (${sold.length} item${sold.length === 1 ? '' : 's'} sold)</td>
             <td class="right">${money(items.reduce((a, i) => a + i.revenue, 0))}</td><td class="right">${money(items.reduce((a, i) => a + i.cost, 0))}</td>
-            <td class="right">${money(items.reduce((a, i) => a + i.profit, 0))}</td></tr></tfoot></table>` : '<div class="empty">No items yet.</div>'}</div>
+            <td class="right">${money(items.reduce((a, i) => a + i.profit, 0))}</td></tr></tfoot></table>` : emptyState('box', 'No items yet.')}</div>
         <p class="hint">Item totals are before sale-level discounts.</p>
       </div>`;
   }
@@ -1034,16 +1307,16 @@
   // ---------- settings ----------
   async function renderSettings(main) {
     const s = state.shop;
-    main.innerHTML = pageHead('Shop settings') + `
-      <div class="grid" style="max-width:560px">
-        <div class="card"><form id="set-form"><div class="error form-error hidden"></div>
+    main.innerHTML = pageHead('Shop settings', '', 'Your shop name, description and currency.') + `
+      <div class="grid" style="max-width:620px">
+        <div class="card"><div class="card-head"><h2>General</h2></div><form id="set-form"><div class="error form-error hidden"></div>
           <div class="field"><label>Shop name</label><input name="name" required value="${esc(s.name)}" /></div>
           <div class="field"><label>Description</label><input name="description" value="${esc(s.description)}" /></div>
           <div class="field"><label>Currency</label><select name="currency">${currencyOptions(s.currency)}</select></div>
           <button class="primary" type="submit">Save</button></form></div>
-        <div class="card" style="border-color:#f3c3c5"><h2 class="neg">Danger zone</h2>
+        <div class="card"><h2 class="neg">Danger zone</h2>
           <p class="muted">Deleting the shop removes all its items, sales, purchases and expenses forever.</p>
-          <button class="danger" id="del">Delete this shop</button></div>
+          <button class="danger" id="del">${icon('trash', 'sm')} Delete this shop</button></div>
       </div>`;
     onSubmit($('#set-form'), async (d) => {
       const upd = await api('PUT', base(), d);
