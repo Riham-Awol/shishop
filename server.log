@@ -1,0 +1,3 @@
+Database: PostgreSQL (DATABASE_URL)
+ShiShop running on port 3456
+SIGTERM received, shutting down

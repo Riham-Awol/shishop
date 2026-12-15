@@ -1,17 +1,19 @@
 # Render Blueprint: in Render choose New > Blueprint and pick this repository.
+# Runs on Render's free plan. Your data is stored in a free Postgres database
+# (e.g. Neon), so restarts and redeploys never lose anything.
 services:
   - type: web
     name: shishop
-    runtime: docker
-    plan: starter          # a persistent disk needs a paid plan; the free plan would lose data on every restart
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
     healthCheckPath: /healthz
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DB_FILE
-        value: /data/shishop.db
-    disk:
-      name: shishop-data
-      mountPath: /data
-      sizeGB: 1
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false   # Render asks you to paste your Neon connection string when you create the Blueprint
