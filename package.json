@@ -1,0 +1,27 @@
+{
+  "name": "shishop",
+  "version": "1.0.0",
+  "description": "Shop management: inventory (products & services), sales, purchases, expenses and profit",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Riham-Awol/shishop.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Riham-Awol/shishop/issues"
+  },
+  "homepage": "https://github.com/Riham-Awol/shishop#readme",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

@@ -1,0 +1,17 @@
+# Render Blueprint: in Render choose New > Blueprint and pick this repository.
+services:
+  - type: web
+    name: shishop
+    runtime: docker
+    plan: starter          # a persistent disk needs a paid plan; the free plan would lose data on every restart
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_FILE
+        value: /data/shishop.db
+    disk:
+      name: shishop-data
+      mountPath: /data
+      sizeGB: 1
