@@ -1,9 +1,9 @@
 # ShiShop production image
 FROM node:22-slim
 
+# Set DATABASE_URL to your Postgres connection string when you run the container.
 ENV NODE_ENV=production \
-    PORT=3000 \
-    DB_FILE=/data/shishop.db
+    PORT=3000
 
 WORKDIR /app
 
@@ -14,8 +14,7 @@ COPY server.js ./
 COPY src ./src
 COPY public ./public
 
-# The database lives on a persistent disk/volume mounted at /data.
-RUN mkdir -p /data && chown -R node:node /data /app
+RUN chown -R node:node /app
 USER node
 
 EXPOSE 3000

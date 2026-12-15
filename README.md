@@ -29,7 +29,7 @@ Money spent buying stock is not counted as an expense when you buy it. It is cou
 
 ## Run it
 
-Requires **Node.js 22.5+**. The app uses the built-in `node:sqlite` module, so there are no native dependencies to compile.
+Requires **Node.js 22+**. Data is stored in **PostgreSQL**.
 
 ```bash
 npm install
@@ -37,55 +37,69 @@ npm start          # http://localhost:3000
 npm test           # API tests
 ```
 
+You don't need to install Postgres to run the app on your own computer. Without `DATABASE_URL`, the app uses
+[PGlite](https://pglite.dev), an embedded Postgres that keeps its data in the `data/pglite` folder.
+
 Environment variables:
 
-| Variable      | Default            | Purpose                                     |
-|---------------|--------------------|---------------------------------------------|
-| `PORT`        | `3000`             | HTTP port                                   |
-| `DB_FILE`     | `data/shishop.db`  | SQLite database file                        |
-| `TRUST_PROXY` | unset              | Set when running behind HTTPS reverse proxy |
+| Variable       | Default        | Purpose                                                                 |
+|----------------|----------------|-------------------------------------------------------------------------|
+| `DATABASE_URL` | unset          | Postgres connection string. **Required in production.**                 |
+| `PORT`         | `3000`         | HTTP port                                                               |
+| `NODE_ENV`     | unset          | `production` turns on HTTPS-proxy trust and Secure cookies, and requires `DATABASE_URL` |
+| `DB_DIR`       | `data/pglite`  | Folder for the embedded database when `DATABASE_URL` is not set         |
+| `PG_POOL_MAX`  | `5`            | Maximum Postgres connections                                            |
 
-## Deploy online
+To run the tests against a real Postgres server, set `TEST_DATABASE_URL`. Use an empty database, because the tests create their own data.
 
-The app ships with a `Dockerfile`, which works on most hosts, and a `render.yaml` blueprint for Render.
+## Deploy online for free (Render + Neon)
 
-All data is stored in one SQLite file, so the host must give the app a **persistent disk** mounted at `/data`.
-Without one, every restart or redeploy wipes all accounts and shops. That is why free plans with no disk are not suitable.
+The app runs on **Render's free plan**, and your data lives in a **free Neon Postgres database**.
+The database is separate from the app, so restarts and redeploys never lose data.
 
-### Option A — Render (easiest)
+### 1. Create the database on Neon
 
-1. Create an account at render.com and connect your GitHub.
-2. Click **New → Blueprint**, pick this repository, and choose the branch to deploy.
-3. Render reads `render.yaml` and creates a web service on the Starter plan with a 1 GB disk at `/data`. Click **Apply**.
-4. When the deploy finishes, open the `https://shishop-xxxx.onrender.com` link Render shows you.
+1. Sign up at **neon.com** (free, no card needed) and create a project. Pick the region closest to you.
+2. On the project dashboard, click **Connect** and copy the **connection string**. It looks like
+   `postgresql://user:password@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require`.
+   Keep it private: it is the password to your data.
 
-### Option B — Railway
+### 2. Create the app on Render
 
-1. At railway.com click **New Project → Deploy from GitHub repo** and pick this repository. Railway builds it from the `Dockerfile`.
-2. In the service, open **Settings → Volumes** (or right-click the service and choose *Attach volume*) and mount a volume at `/data`.
-3. Under **Settings → Networking**, click **Generate Domain** to get a public `https://…up.railway.app` link.
+1. Sign up at **render.com** and connect your GitHub account.
+2. Click **New → Blueprint**, pick this repository and the `main` branch.
+3. Render reads `render.yaml` and asks for **DATABASE_URL**. Paste the Neon connection string and click **Apply**.
+4. When the deploy finishes, open the `https://shishop-xxxx.onrender.com` link. The app creates its tables on first start.
 
-### Any other host with Docker (Fly.io, a VPS…)
+**Free plan limits:**
+- Render puts free apps to sleep after about 15 minutes with no visitors, and the first visit afterwards takes up to a minute.
+- Neon's free database also pauses when idle and wakes up in a moment.
+- Neon's free plan includes 0.5 GB of storage, which is enough for a very large number of sales.
+
+### Other hosts
+
+Any host that runs Node.js or Docker works. Set `DATABASE_URL` and `NODE_ENV=production`:
 
 ```bash
 docker build -t shishop .
-docker run -d -p 80:3000 -v shishop-data:/data --restart unless-stopped shishop
+docker run -d -p 80:3000 -e DATABASE_URL="postgresql://..." --restart unless-stopped shishop
 ```
 
 Put it behind HTTPS, for example with Caddy or your host's proxy.
 
 ### Production notes
 
-- `NODE_ENV=production` is set in the image. The app then trusts the host's HTTPS proxy and marks login cookies as `Secure`.
+- The app refuses to start in production without `DATABASE_URL`, so it can never quietly use temporary storage.
 - `GET /healthz` is the health-check URL.
 - Login attempts are rate-limited, and the app sends security headers including a Content Security Policy.
-- **Back up** the `/data/shishop.db` file regularly. Render and Railway both offer disk/volume snapshots.
+- Stock changes lock the item row, so two sales at the same moment can never sell more than you have.
+- Neon keeps a short restore history on the free plan. For extra safety, export a backup now and then with `pg_dump "$DATABASE_URL" > backup.sql`.
 
 ## Project layout
 
 ```
 server.js          entry point
-src/db.js          SQLite schema
+src/db.js          Postgres schema and connection (pg in production, PGlite locally)
 src/app.js         Express API (auth, shops, items, purchases, sales, expenses, reports)
 public/            frontend (vanilla JS single-page app, no build step)
 test/              API tests (node:test)

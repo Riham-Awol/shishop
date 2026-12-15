@@ -1,17 +1,17 @@
-process.removeAllListeners('warning');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { openDatabase } = require('../src/db');
 const { createApp } = require('../src/app');
 
-let server, baseUrl;
+let server, baseUrl, db;
 
 test.before(async () => {
-  const app = createApp(openDatabase(':memory:'));
+  db = await openDatabase(process.env.TEST_DATABASE_URL ? { url: process.env.TEST_DATABASE_URL } : { url: '', memory: true });
+  const app = createApp(db);
   await new Promise((r) => { server = app.listen(0, r); });
   baseUrl = `http://127.0.0.1:${server.address().port}`;
 });
-test.after(() => server.close());
+test.after(async () => { server.close(); await db.close(); });
 
 function client() {
   let cookie = '';
@@ -118,4 +118,22 @@ test('health check and security headers', async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.match(res.headers.get('content-security-policy'), /script-src 'self'/);
+});
+
+test('concurrent sales cannot oversell stock', async () => {
+  const c = client();
+  await c('POST', '/api/auth/signup', { name: 'Con', email: 'con@example.com', password: 'password123' });
+  const shop = (await c('POST', '/api/shops', { name: 'Race' })).body;
+  const S = `/api/shops/${shop.id}`;
+  const item = (await c('POST', `${S}/items`, { name: 'Last one', sell_price: 5, cost_price: 2, stock_qty: 3 })).body;
+  const results = await Promise.all(
+    Array.from({ length: 6 }, () => c('POST', `${S}/sales`, { lines: [{ item_id: item.id, qty: 1 }] }))
+  );
+  assert.equal(results.filter((r) => r.status === 201).length, 3);
+  assert.equal((await c('GET', `${S}/items/${item.id}`)).body.stock_qty, 0);
+  // Bad ids are a clean 404, not a server error
+  assert.equal((await c('GET', `${S}/items/abc`)).status, 404);
+  assert.equal((await c('GET', `/api/shops/99999999999/items`)).status, 404);
+  // Search with special characters works
+  assert.equal((await c('GET', `${S}/items?q=${encodeURIComponent("50%_o'k")}`)).status, 200);
 });

@@ -19,9 +19,11 @@
   },
   "homepage": "https://github.com/Riham-Awol/shishop#readme",
   "dependencies": {
-    "express": "^4.22.3"
+    "@electric-sql/pglite": "^0.6.3",
+    "express": "^4.22.3",
+    "pg": "^8.23.1"
   },
   "engines": {
-    "node": ">=22.5"
+    "node": ">=22"
   }
 }
