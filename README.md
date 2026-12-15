@@ -45,6 +45,42 @@ Environment variables:
 | `DB_FILE`     | `data/shishop.db`  | SQLite database file                        |
 | `TRUST_PROXY` | unset              | Set when running behind HTTPS reverse proxy |
 
+## Deploy online
+
+The app ships with a `Dockerfile`, which works on most hosts, and a `render.yaml` blueprint for Render.
+
+All data is stored in one SQLite file, so the host must give the app a **persistent disk** mounted at `/data`.
+Without one, every restart or redeploy wipes all accounts and shops. That is why free plans with no disk are not suitable.
+
+### Option A — Render (easiest)
+
+1. Create an account at render.com and connect your GitHub.
+2. Click **New → Blueprint**, pick this repository, and choose the branch to deploy.
+3. Render reads `render.yaml` and creates a web service on the Starter plan with a 1 GB disk at `/data`. Click **Apply**.
+4. When the deploy finishes, open the `https://shishop-xxxx.onrender.com` link Render shows you.
+
+### Option B — Railway
+
+1. At railway.com click **New Project → Deploy from GitHub repo** and pick this repository. Railway builds it from the `Dockerfile`.
+2. In the service, open **Settings → Volumes** (or right-click the service and choose *Attach volume*) and mount a volume at `/data`.
+3. Under **Settings → Networking**, click **Generate Domain** to get a public `https://…up.railway.app` link.
+
+### Any other host with Docker (Fly.io, a VPS…)
+
+```bash
+docker build -t shishop .
+docker run -d -p 80:3000 -v shishop-data:/data --restart unless-stopped shishop
+```
+
+Put it behind HTTPS, for example with Caddy or your host's proxy.
+
+### Production notes
+
+- `NODE_ENV=production` is set in the image. The app then trusts the host's HTTPS proxy and marks login cookies as `Secure`.
+- `GET /healthz` is the health-check URL.
+- Login attempts are rate-limited, and the app sends security headers including a Content Security Policy.
+- **Back up** the `/data/shishop.db` file regularly. Render and Railway both offer disk/volume snapshots.
+
 ## Project layout
 
 ```

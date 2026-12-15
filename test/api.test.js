@@ -103,3 +103,19 @@ test('full shop flow: items, purchases, sales, expenses, profit', async () => {
   assert.equal((await c('POST', '/api/auth/login', { email: 'amy@example.com', password: 'password123' })).status, 200);
   assert.equal((await c('GET', '/api/shops')).body.length, 1);
 });
+
+test('login is rate limited after repeated failures', async () => {
+  const c = client();
+  await c('POST', '/api/auth/signup', { name: 'Rate', email: 'rate@example.com', password: 'password123' });
+  for (let i = 0; i < 10; i++) {
+    assert.equal((await c('POST', '/api/auth/login', { email: 'rate@example.com', password: 'nope-nope' })).status, 401);
+  }
+  assert.equal((await c('POST', '/api/auth/login', { email: 'rate@example.com', password: 'password123' })).status, 429);
+});
+
+test('health check and security headers', async () => {
+  const res = await fetch(baseUrl + '/healthz');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(res.headers.get('content-security-policy'), /script-src 'self'/);
+});

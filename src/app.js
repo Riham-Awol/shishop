@@ -82,7 +82,43 @@ function range(q) {
 function createApp(db) {
   const app = express();
   app.disable('x-powered-by');
+
+  // Basic security headers for running on the public internet.
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    );
+    next();
+  });
+
+  app.get('/healthz', (_req, res) => {
+    db.prepare('SELECT 1').get();
+    res.json({ ok: true });
+  });
+
   app.use(express.json({ limit: '200kb' }));
+
+  // Slow down password guessing: at most 10 failed tries per IP+email, and 30 per IP, every 15 minutes.
+  const attempts = new Map();
+  const WINDOW = 15 * 60 * 1000;
+  function tooMany(key, max) {
+    const now = Date.now();
+    const a = attempts.get(key);
+    if (!a || a.reset < now) return false;
+    return a.count >= max;
+  }
+  function recordFail(key) {
+    const now = Date.now();
+    const a = attempts.get(key);
+    if (!a || a.reset < now) attempts.set(key, { count: 1, reset: now + WINDOW });
+    else a.count++;
+    if (attempts.size > 10000) for (const [k, v] of attempts) if (v.reset < now) attempts.delete(k);
+  }
 
   const wrap = (fn) => (req, res, next) => {
     try {
@@ -133,6 +169,10 @@ function createApp(db) {
       const password = String(req.body.password || '');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw bad('Please enter a valid email');
       if (password.length < 8) throw bad('Password must be at least 8 characters');
+      if (password.length > 200) throw bad('Password is too long');
+      const signupKey = `signup:${req.ip}`;
+      if (tooMany(signupKey, 20)) throw new HttpError(429, 'Too many sign-ups from this network. Please try again later.');
+      recordFail(signupKey);
       if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) throw bad('An account with this email already exists');
       const r = db
         .prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)')
@@ -148,8 +188,14 @@ function createApp(db) {
     wrap((req, res) => {
       const email = str(req.body.email, { field: 'Email' }).toLowerCase();
       const password = String(req.body.password || '');
+      const ipKey = `ip:${req.ip}`, userKey = `u:${req.ip}:${email}`;
+      if (tooMany(ipKey, 30) || tooMany(userKey, 10)) throw new HttpError(429, 'Too many login attempts. Please wait 15 minutes and try again.');
       const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
-      if (!user || !verifyPassword(password, user.password_hash)) throw new HttpError(401, 'Wrong email or password');
+      if (!user || !verifyPassword(password, user.password_hash)) {
+        recordFail(ipKey);
+        recordFail(userKey);
+        throw new HttpError(401, 'Wrong email or password');
+      }
       createSession(res, user.id, req.secure);
       return { user: { id: user.id, name: user.name, email: user.email } };
     })
